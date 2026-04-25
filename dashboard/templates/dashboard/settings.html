@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Inventory Early Warning System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        /* Your CSS styles here */
+        .gradient-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chart-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-ring {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .profile-stat {
+            transition: transform 0.3s ease;
+        }
+
+        .profile-stat:hover {
+            transform: scale(1.05);
+        }
+
+        .setting-card {
+            transition: all 0.3s ease;
+        }
+
+        .setting-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Toggle Switch Styles */
+        .toggle-switch {
+            @apply relative inline-block w-12 h-6 bg-gray-300 rounded-full cursor-pointer;
+        }
+        .toggle-switch::before {
+            content: '';
+            @apply absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300;
+        }
+        .toggle-switch.active {
+            @apply bg-blue-600;
+        }
+        .toggle-switch.active::before {
+            transform: translateX(100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="flex">
+        <!-- Elegant Sidebar -->
+        <!-- Elegant Sidebar -->
+        <nav class="sidebar-gradient w-64 min-h-screen p-4 text-white">
+            <div class="flex items-center space-x-3 mb-10">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                    <i class="fas fa-box text-blue-900 text-xl"></i>
+                </div>
+                <span class="text-xl font-bold">Smart Pharma</span>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="{% url 'index' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'inventry' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="{% url 'supplychain' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-truck"></i>
+                    <span>Supply Chain</span>
+                </a>
+
+                <a href="{% url 'profile' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Profile</span>
+                </a>
+
+                <a href="{% url 'settings' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white bg-opacity-10 backdrop-blur-sm">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Settings</span>
+                </a>
+
+                <!-- Add this in your navbar -->
+                <a href="{% url 'logout' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+                
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-800">System Settings</h1>
+                <div class="flex items-center space-x-4">
+                    <button id="save-settings" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        Save Changes
+                    </button>
+                </div>
+            </header>
+
+            <!-- Settings Sections -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Security Settings -->
+                <div class="glass-card rounded-xl p-6 setting-card">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-shield-alt mr-3 text-red-600"></i>Security Settings
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Two-Factor Authentication</h4>
+                                <p class="text-sm text-gray-600">Add an extra layer of security</p>
+                            </div>
+                            <div class="toggle-switch" id="2fa-toggle"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Login Notifications</h4>
+                                <p class="text-sm text-gray-600">Receive alerts for new logins</p>
+                            </div>
+                            <div class="toggle-switch" id="login-notify-toggle"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Password Complexity</h4>
+                                <p class="text-sm text-gray-600">Enforce strong password rules</p>
+                            </div>
+                            <select class="px-3 py-1 border rounded-lg" id="password-complexity">
+                                <option>Low</option>
+                                <option selected>Medium</option>
+                                <option>High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Preferences -->
+                <div class="glass-card rounded-xl p-6 setting-card">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-bell mr-3 text-yellow-600"></i>Notification Preferences
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Email Notifications</h4>
+                                <p class="text-sm text-gray-600">Receive email updates</p>
+                            </div>
+                            <div class="toggle-switch" id="email-notify-toggle"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">SMS Alerts</h4>
+                                <p class="text-sm text-gray-600">Critical system notifications</p>
+                            </div>
+                            <div class="toggle-switch" id="sms-notify-toggle"></div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Notification Frequency</h4>
+                                <p class="text-sm text-gray-600">Choose update intervals</p>
+                            </div>
+                            <select class="px-3 py-1 border rounded-lg" id="notify-frequency">
+                                <option>Real-time</option>
+                                <option selected>Daily Summary</option>
+                                <option>Weekly Summary</option>
+                                <option>Monthly Summary</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Preferences -->
+                <div class="glass-card rounded-xl p-6 setting-card">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-desktop mr-3 text-green-600"></i>System Preferences
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Dark Mode</h4>
+                                <p class="text-sm text-gray-600">Toggle system-wide dark mode</p>
+                            </div>
+                            <div class="toggle-switch" id="dark-mode-toggle"></div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Language</label>
+                            <select class="w-full px-4 py-2 border rounded-lg" id="system-language">
+                                <option value="en">English (US)</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Timezone</label>
+                            <select class="w-full px-4 py-2 border rounded-lg" id="system-timezone">
+                                <option value="UTC-5">Eastern Time (UTC-5)</option>
+                                <option value="UTC-8">Pacific Time (UTC-8)</option>
+                                <option value="UTC+0">GMT (UTC+0)</option>
+                                <option value="UTC+2">Central European Time (UTC+2)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Integration & API Settings -->
+                <div class="glass-card rounded-xl p-6 setting-card">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-plug mr-3 text-purple-600"></i>Integrations & API
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Third-Party Integrations</h4>
+                                <p class="text-sm text-gray-600">Manage external service connections</p>
+                            </div>
+                            <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition" id="manage-integrations">
+                                Manage
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">API Access</h4>
+                                <p class="text-sm text-gray-600">Generate and manage API keys</p>
+                            </div>
+                            <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition" id="generate-api-key">
+                                Generate Key
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Current API Keys</label>
+                            <div class="bg-gray-100 p-3 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-sm font-medium">Inventory Management API</span>
+                                    <button class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Management -->
+                <div class="glass-card rounded-xl p-6 setting-card">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">
+                        <i class="fas fa-database mr-3 text-blue-600"></i>Data Management
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Backup Settings</h4>
+                                <p class="text-sm text-gray-600">Configure automatic backups</p>
+                            </div>
+                            <select class="px-3 py-1 border rounded-lg" id="backup-frequency">
+                                <option>Daily</option>
+                                <option selected>Weekly</option>
+                                <option>Monthly</option>
+                            </select>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium">Data Retention</h4>
+                                <p class="text-sm text-gray-600">Manage historical data storage</p>
+                            </div>
+                            <select class="px-3 py-1 border rounded-lg" id="data-retention">
+                                <option>3 Months</option>
+                                <option selected>6 Months</option>
+                                <option>1 Year</option>
+                                <option>Indefinite</option>
+                            </select>
+                        </div>
+                        <button class="w-full bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition" id="export-data">
+                            Export All Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Toggle Switch Functionality
+            const toggleSwitches = document.querySelectorAll('.toggle-switch');
+            toggleSwitches.forEach(switcher => {
+                switcher.addEventListener('click', () => {
+                    switcher.classList.toggle('active');
+                });
+            });
+
+            // Save Settings Handler
+            const saveSettingsBtn = document.getElementById('save-settings');
+            saveSettingsBtn.addEventListener('click', () => {
+                // Collect all settings
+                const settings = {
+                    security: {
+                        twoFactorAuth: document.getElementById('2fa-toggle').classList.contains('active'),
+                        loginNotifications: document.getElementById('login-notify-toggle').classList.contains('active'),
+                        passwordComplexity: document.getElementById('password-complexity').value
+                    },
+                    notifications: {
+                        emailNotifications: document.getElementById('email-notify-toggle').classList.contains('active'),
+                        smsAlerts: document.getElementById('sms-notify-toggle').classList.contains('active'),
+                        notificationFrequency: document.getElementById('notify-frequency').value
+                    },
+                    systemPreferences: {
+                        darkMode: document.getElementById('dark-mode-toggle').classList.contains('active'),
+                        language: document.getElementById('system-language').value,
+                        timezone: document.getElementById('system-timezone').value
+                    },
+                    dataManagement: {
+                        backupFrequency: document.getElementById('backup-frequency').value,
+                        dataRetention: document.getElementById('data-retention').value
+                    }
+                };
+
+                // Send settings to backend
+                fetch('/save-settings/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify(settings)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // Create a success notification
+                        createNotification('Settings saved successfully!', 'success');
+                        
+                        // Apply immediate changes if possible
+                        applyImmediateSettings(settings);
+                    } else {
+                        // Create an error notification
+                        createNotification('Failed to save settings. Please try again.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error saving settings:', error);
+                    createNotification('Network error. Please check your connection.', 'error');
+                });
+            });
+
+            // API Key Generation
+            const generateApiKeyBtn = document.getElementById('generate-api-key');
+            generateApiKeyBtn.addEventListener('click', () => {
+                fetch('/generate-api-key/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.api_key) {
+                        // Create modal to display new API key
+                        createApiKeyModal(data.api_key);
+                    } else {
+                        createNotification('Failed to generate API key', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('API Key Generation Error:', error);
+                    createNotification('Network error. Please try again.', 'error');
+                });
+            });
+
+            // Data Export Functionality
+            const exportDataBtn = document.getElementById('export-data');
+            exportDataBtn.addEventListener('click', () => {
+                // Show confirmation modal
+                createConfirmationModal(
+                    'Export All Data',
+                    'Are you sure you want to export all system data? This may take several minutes.',
+                    () => {
+                        // Start export process
+                        fetch('/export-data/', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': getCookie('csrftoken')
+                            }
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.export_link) {
+                                // Trigger download
+                                const downloadLink = document.createElement('a');
+                                downloadLink.href = data.export_link;
+                                downloadLink.download = `system_export_${new Date().toISOString().split('T')[0]}.zip`;
+                                document.body.appendChild(downloadLink);
+                                downloadLink.click();
+                                document.body.removeChild(downloadLink);
+
+                                createNotification('Data export completed successfully!', 'success');
+                            } else {
+                                createNotification('Data export failed', 'error');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Data Export Error:', error);
+                            createNotification('Network error during export', 'error');
+                        });
+                    }
+                );
+            });
+
+            // Utility Functions
+            function createNotification(message, type = 'info') {
+                // Create a toast notification
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 
+                    ${type === 'success' ? 'bg-green-500 text-white' : 
+                      type === 'error' ? 'bg-red-500 text-white' : 
+                      'bg-blue-500 text-white'}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+
+                // Remove notification after 3 seconds
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 3000);
+            }
+
+            function createApiKeyModal(apiKey) {
+                // Create a modal to display the new API key
+                const modalOverlay = document.createElement('div');
+                modalOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                
+                const modal = document.createElement('div');
+                modal.className = 'bg-white p-6 rounded-lg w-96 relative';
+                
+                modal.innerHTML = `
+                    <button class="absolute top-4 right-4 text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <h2 class="text-xl font-bold mb-4">New API Key Generated</h2>
+                    <div class="bg-gray-100 p-3 rounded-lg mb-4 flex justify-between items-center">
+                        <code class="break-all">${apiKey}</code>
+                        <button class="ml-2 text-blue-600 hover:text-blue-800" id="copy-api-key">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">
+                        Please copy this key immediately. It will only be shown once.
+                    </p>
+                    <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
+                        Close
+                    </button>
+                `;
+
+                // Add event listeners
+                const closeButtons = modal.querySelectorAll('button');
+                closeButtons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.body.removeChild(modalOverlay);
+                    });
+                });
+
+                // Copy API Key functionality
+                const copyBtn = modal.querySelector('#copy-api-key');
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(apiKey).then(() => {
+                        createNotification('API Key copied to clipboard', 'success');
+                    });
+                });
+
+                modalOverlay.appendChild(modal);
+                document.body.appendChild(modalOverlay);
+            }
+
+            function createConfirmationModal(title, message, onConfirm) {
+                // Create a confirmation modal
+                const modalOverlay = document.createElement('div');
+                modalOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                
+                const modal = document.createElement('div');
+                modal.className = 'bg-white p-6 rounded-lg w-96';
+                
+                modal.innerHTML = `
+                    <h2 class="text-xl font-bold mb-4">${title}</h2>
+                    <p class="mb-6 text-gray-600">${message}</p>
+                    <div class="flex justify-between">
+                        <button id="cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300">
+                            Cancel
+                        </button>
+                        <button id="confirm-btn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Confirm
+                        </button>
+                    </div>
+                `;
+
+                // Add event listeners
+                const cancelBtn = modal.querySelector('#cancel-btn');
+                const confirmBtn = modal.querySelector('#confirm-btn');
+
+                cancelBtn.addEventListener('click', () => {
+                    document.body.removeChild(modalOverlay);
+                });
+
+                confirmBtn.addEventListener('click', () => {
+                    document.body.removeChild(modalOverlay);
+                    onConfirm();
+                });
+
+                modalOverlay.appendChild(modal);
+                document.body.appendChild(modalOverlay);
+            }
+
+            // Utility function to get CSRF token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // Function to apply immediate settings changes
+            function applyImmediateSettings(settings) {
+                // Dark Mode Toggle
+                if (settings.systemPreferences.darkMode) {
+                    document.documentElement.classList.add('dark');
+                    // Update any theme-related elements
+                    document.body.style.backgroundColor = '#1a202c';
+                    document.body.style.color = '#e2e8f0';
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.body.style.backgroundColor = '';
+                    document.body.style.color = '';
+                }
+
+                // Language Change
+                if (settings.systemPreferences.language) {
+                    // Potentially trigger a language change in the application
+                    // This might involve loading language resources or changing text
+                    document.documentElement.lang = settings.systemPreferences.language;
+                }
+
+                // Timezone Update
+                if (settings.systemPreferences.timezone) {
+                    // Update system-wide timezone display
+                    localStorage.setItem('user_timezone', settings.systemPreferences.timezone);
+                    // Potentially update all datetime displays
+                    updateTimeDisplays(settings.systemPreferences.timezone);
+                }
+
+                // Notification Preferences
+                updateNotificationPreferences(settings.notifications);
+            }
+
+            // Update time displays across the application
+            function updateTimeDisplays(timezone) {
+                const timeElements = document.querySelectorAll('[data-timezone]');
+                timeElements.forEach(el => {
+                    const originalTime = el.getAttribute('data-original-time');
+                    const convertedTime = convertTimezone(originalTime, timezone);
+                    el.textContent = convertedTime;
+                });
+            }
+
+            // Convert time between timezones
+            function convertTimezone(time, targetTimezone) {
+                try {
+                    const date = new Date(time);
+                    const options = { 
+                        timeZone: targetTimezone, 
+                        hour12: true,
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    };
+                    return date.toLocaleString('en-US', options);
+                } catch (error) {
+                    console.error('Timezone conversion error:', error);
+                    return time; // Fallback to original time
+                }
+            }
+
+            // Update notification preferences
+            function updateNotificationPreferences(notificationSettings) {
+                // Store notification preferences in local storage
+                localStorage.setItem('notification_preferences', JSON.stringify(notificationSettings));
+
+                // Update browser notification permissions if needed
+                if (notificationSettings.emailNotifications) {
+                    requestNotificationPermission('email');
+                }
+
+                if (notificationSettings.smsAlerts) {
+                    requestNotificationPermission('sms');
+                }
+            }
+
+            // Request notification permissions
+            function requestNotificationPermission(type) {
+                if ('Notification' in window) {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            // Store permission type
+                            localStorage.setItem(`${type}_notifications_allowed`, 'true');
+                        } else {
+                            localStorage.removeItem(`${type}_notifications_allowed`);
+                        }
+                    });
+                }
+            }
+
+            // Advanced Error Logging
+            window.addEventListener('error', (event) => {
+                // Log unexpected errors
+                fetch('/log-client-error/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        message: event.message,
+                        filename: event.filename,
+                        lineno: event.lineno,
+                        colno: event.colno,
+                        error: event.error ? event.error.toString() : null
+                    })
+                });
+            });
+
+            // Performance Monitoring
+            const performanceObserver = new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                    // Log performance metrics
+                    fetch('/log-performance/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            type: entry.entryType,
+                            name: entry.name,
+                            duration: entry.duration,
+                            startTime: entry.startTime
+                        })
+                    });
+                }
+            });
+
+            // Start observing performance entries
+            performanceObserver.observe({
+                entryTypes: ['measure', 'navigation', 'resource']
+            });
+
+            // Initial system check
+            function systemHealthCheck() {
+                fetch('/system-health-check/', {
+                    method: 'GET',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.is_healthy) {
+                        createNotification('System health issues detected', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('System health check failed:', error);
+                });
+            }
+
+            // Run initial system health check
+            systemHealthCheck();
+        });
+    </script>
+</body>
+</html>

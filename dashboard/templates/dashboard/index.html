@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Inventory Early Warning System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        /* Your CSS styles here */
+        .gradient-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chart-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-ring {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="flex">
+        <!-- Elegant Sidebar -->
+        <!-- Elegant Sidebar -->
+        <nav class="sidebar-gradient w-64 min-h-screen p-4 text-white">
+            <div class="flex items-center space-x-3 mb-10">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                    <i class="fas fa-box text-blue-900 text-xl"></i>
+                </div>
+                <span class="text-xl font-bold">Smart Pharma</span>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="{% url 'index' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white bg-opacity-10 backdrop-blur-sm">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'inventry' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="{% url 'supplychain' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-truck"></i>
+                    <span>Supply Chain</span>
+                </a>
+
+                <a href="{% url 'profile' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Profile</span>
+                </a>
+
+                <a href="{% url 'settings' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Settings</span>
+                </a>
+
+                <!-- Add this in your navbar -->
+                <a href="{% url 'logout' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+                
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
+                <div class="flex items-center space-x-4">
+                    <button class="px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all">
+                        <i class="fas fa-bell text-gray-600"></i>
+                    </button>
+                    <div class="flex items-center space-x-3 px-4 py-2 bg-white rounded-lg shadow-sm">
+                        <img src="{% static 'images/admin.jpg' %}" class="w-8 h-8 rounded-full" alt="User ">
+                        <span class="text-gray-700">Admin User</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Total Products -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Products</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">2,459</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-box text-blue-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-green-500 text-sm"><i class="fas fa-arrow-up"></i> 12%</span>
+                            <span class="text-gray-400 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Low Stock Items</p>
+                            <h3 class="text-2xl font-bold text-red-600 mt-1">18</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-red-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-600 h-2 rounded-full" style="width: 28%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Monthly Sales</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">$84,320</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-chart-line text-green-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-green-500 text-sm"><i class="fas fa-arrow-up"></i> 8.2%</span>
+                            <span class="text-gray-400 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supply Chain -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Active Orders</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">156</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-truck text-purple-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-purple-500 text-sm">98% on time</span>
+                            <span class="text-gray-400 text-sm ml-2">delivery rate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Sales Trend -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-gray-800 font-bold mb-4">Sales Trend</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Inventory Status -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-gray-800 font-bold mb-4">Stock Levels</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="stockChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alerts -->
+<div class="glass-card rounded-xl p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-gray-800 font-bold">Low Stock Alerts</h3>
+        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-300 ease-in-out">
+            View All
+        </button>
+    </div>
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Stock</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reorder Point</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <tr class="hover:bg-gray-100 transition duration-200 ease-in-out">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" alt="Product Image" class="w-10 h-10 rounded-full mr-3">
+                            <span class="font-medium text-gray-900">Aspirin 500mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">5 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">20 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs bg-red-100 text-red-600">Critical</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 ease-in-out transform hover:scale-105">
+                            Reorder Now
+                        </button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-100 transition duration-200 ease-in-out">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" alt="Product Image" class="w-10 h-10 rounded-full mr-3">
+                            <span class="font-medium text-gray-900">Ibuprofen 200mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">8 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">15 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">Low Stock</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 ease-in-out transform hover:scale-105">
+                            Reorder Now
+                        </button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-100 transition duration-200 ease-in-out">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" alt="Product Image" class="w-10 h-10 rounded-full mr-3">
+                            <span class="font-medium text-gray-900">Amoxicillin 500mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">10 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">25 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-600">In Stock</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 ease-in-out transform hover:scale-105">
+                            Reorder Now
+                        </button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-100 transition duration-200 ease-in-out">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" alt="Product Image" class="w-10 h-10 rounded-full mr-3">
+                            <span class="font-medium text-gray-900">Metformin 500mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">12 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">30 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">Low Stock</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 ease-in-out transform hover:scale-105">
+                            Reorder Now
+                        </button>
+                    </td>
+                </tr>
+                <tr class="hover:bg-gray-100 transition duration-200 ease-in-out">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" alt="Product Image" class="w-10 h-10 rounded-full mr-3">
+                            <span class="font-medium text-gray-900">Lisinopril 10mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">15 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">20 units</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-3 py-1 rounded-full text-xs bg-red-100 text-red-600">Critical</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-300 ease-in-out transform hover:scale-105">
+                            Reorder Now
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+    <div class="flex justify-between items-center mt-6">
+        <div class="text-gray-600">
+            Showing 1-6 of 24 items
+        </div>
+        <div class="flex space-x-2">
+            <button class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-chevron-left mr-2"></i>Previous
+            </button>
+            <div class="flex space-x-1">
+                <button class="w-10 h-10 bg-blue-600 text-white rounded-lg">1</button>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">2</button>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">3</button>
+                <span class="w-10 h-10 flex items-center justify-center">...</span>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">4</button>
+            </div>
+            <button class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+                Next<i class="fas fa-chevron-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+</div>
+    </div>
+</div>
+        </div>
+    </div>
+    
+    <script>
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Sales',
+                    data: [65, 59, 80, 81, 56, 55],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    
+        /// Stock Chart
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+        new Chart(stockCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+                datasets: [{
+                    data: [70, 20, 10],
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.8)',
+                        'rgba(234, 179, 8, 0.8)',
+                        'rgba(239, 68, 68, 0.8)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Allow the chart to fill the container
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

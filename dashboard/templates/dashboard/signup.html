@@ -1,0 +1,208 @@
+<!-- signup.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Smart Pharma</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .animated-gradient {
+            background: linear-gradient(-45deg, #1e40af, #3b82f6, #1e3a8a, #2563eb);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pattern-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 25px 25px, rgba(255,255,255,0.2) 2%, transparent 0%),
+                radial-gradient(circle at 75px 75px, rgba(255,255,255,0.2) 2%, transparent 0%);
+            background-size: 100px 100px;
+            animation: patternMove 20s linear infinite;
+        }
+
+        @keyframes patternMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 45px 0 rgba(31, 38, 135, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .icon-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            transition: color 0.3s ease;
+        }
+
+        input {
+            @apply w-full px-12 py-3 rounded-lg border border-gray-200 bg-white bg-opacity-80 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 outline-none;
+        }
+
+        input:focus + .input-icon {
+            color: #3b82f6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #1e40af, #3b82f6);
+            background-size: 200% auto;
+            transition: all 0.5s ease;
+        }
+
+        .btn-primary:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+        }
+
+        .error-message {
+            @apply text-red-600 text-sm mt-1 flex items-center gap-2;
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+    </style>
+</head>
+<body class="animated-gradient min-h-screen flex items-center justify-center p-4 relative">
+    <div class="pattern-overlay"></div>
+
+    <div class="glass-card p-8 w-full max-w-md relative z-10">
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6 icon-float">
+                <i class="fas fa-user-plus text-blue-900 text-3xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Join Us</h2>
+            <p class="text-gray-600 flex items-center justify-center gap-2">
+                <i class="fas fa-shield-alt text-blue-500"></i>
+                Create your Smart Pharma account
+            </p>
+        </div>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="input-wrapper">
+                <label class="block text-gray-700 mb-2 flex items-center gap-2">
+                    <i class="fas fa-user-circle text-blue-500"></i>
+                    Username
+                </label>
+                {{ form.username }}
+                
+                {% if form.username.errors %}
+                    <p class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ form.username.errors.0 }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="input-wrapper">
+                <label class="block text-gray-700 mb-2 flex items-center gap-2">
+                    <i class="fas fa-envelope text-blue-500"></i>
+                    Email
+                </label>
+                {{ form.email }}
+                
+                {% if form.email.errors %}
+                    <p class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ form.email.errors.0 }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="input-wrapper">
+                <label class="block text-gray-700 mb-2 flex items-center gap-2">
+                    <i class="fas fa-lock text-blue-500"></i>
+                    Password
+                </label>
+                {{ form.password1 }}
+                
+                {% if form.password1.errors %}
+                    <p class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ form.password1.errors.0 }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="input-wrapper">
+                <label class="block text-gray-700 mb-2 flex items-center gap-2">
+                    <i class="fas fa-lock text-blue-500"></i>
+                    Confirm Password
+                </label>
+                {{ form.password2 }}
+                
+                {% if form.password2.errors %}
+                    <p class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        {{ form.password2.errors.0 }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3 px-4 text-white rounded-lg shadow-lg flex items-center justify-center gap-2">
+                <i class="fas fa-user-plus"></i>
+                Create Account
+            </button>
+        </form>
+
+        <p class="text-center mt-8 text-gray-600">
+            Already have an account? 
+            <a href="{% url 'login' %}" class="text-blue-600 hover:text-blue-800 transition-colors duration-200 flex items-center justify-center gap-2 mt-2">
+                <i class="fas fa-sign-in-alt"></i>
+                Sign in
+            </a>
+        </p>
+    </div>
+</body>
+</html>

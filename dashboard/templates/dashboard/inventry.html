@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        /* Keeping same styles for consistency */
+        .gradient-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #1e40af 0%, #1e3a8a 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chart-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar (Same as dashboard) -->
+        <nav class="sidebar-gradient w-64 min-h-screen p-4 text-white">
+            <div class="flex items-center space-x-3 mb-10">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                    <i class="fas fa-box text-blue-900 text-xl"></i>
+                </div>
+                <span class="text-xl font-bold">Smart Pharma</span>
+            </div>
+            
+            <div class="space-y-4">
+                <a href="{% url 'index' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'inventry' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white bg-opacity-10 backdrop-blur-sm">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory</span>
+                </a>
+                <a href="{% url 'supplychain' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-truck"></i>
+                    <span>Supply Chain</span>
+                </a>
+
+                <a href="{% url 'profile' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Profile</span>
+                </a>
+
+                <a href="{% url 'settings' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Settings</span>
+                </a>
+
+                <!-- Add this in your navbar -->
+                <a href="{% url 'logout' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-white hover:bg-opacity-5 transition-all">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+                
+            
+                
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-800">Inventory Management</h1>
+                <div class="flex items-center space-x-4">
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all">
+                        <i class="fas fa-plus mr-2"></i>Add New Item
+                    </button>
+                    <div class="flex items-center space-x-3 px-4 py-2 bg-white rounded-lg shadow-sm">
+                        <img src="{% static 'images/admin.jpg' %}" class="w-8 h-8 rounded-full" alt="User">
+                        <span class="text-gray-700">Admin User</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Total Stock -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Stock Items</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">3,842</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-cubes text-blue-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-green-500 text-sm"><i class="fas fa-arrow-up"></i> 15%</span>
+                            <span class="text-gray-400 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Value -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Stock Value</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">$142,580</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-green-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-green-500 text-sm"><i class="fas fa-arrow-up"></i> 8.5%</span>
+                            <span class="text-gray-400 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Categories</p>
+                            <h3 class="text-2xl font-bold text-gray-800 mt-1">12</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-tags text-purple-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex items-center">
+                            <span class="text-purple-500 text-sm">+2 new</span>
+                            <span class="text-gray-400 text-sm ml-2">this month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Out of Stock -->
+                <div class="glass-card rounded-xl p-6 stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Out of Stock</p>
+                            <h3 class="text-2xl font-bold text-red-600 mt-1">24</h3>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                            <i class="fas fa-exclamation-circle text-red-600"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-600 h-2 rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Stock Distribution -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-gray-800 font-bold mb-4">Stock Distribution by Category</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Stock Movement -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-gray-800 font-bold mb-4">Stock Movement Trend</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="movementChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+<div class="glass-card rounded-xl p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h3 class="text-gray-800 font-bold">Inventory List</h3>
+        <div class="flex space-x-4">
+            <div class="relative">
+                <input type="text" placeholder="Search items..." 
+                       class="pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+            <select class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option>All Categories</option>
+                <option>Medications</option>
+                <option>Supplies</option>
+                <option>Equipment</option>
+            </select>
+        </div>
+    </div>
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">SKU</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Stock</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <!-- Existing Row -->
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Aspirin 500mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Medications</td>
+                    <td class="px-6 py-4">MED001</td>
+                    <td class="px-6 py-4">150 units</td>
+                    <td class="px-6 py-4">$12.99</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-600">In Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- New Rows with Varied States -->
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/tablet.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Ibuprofen 200mg</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Medications</td>
+                    <td class="px-6 py-4">MED002</td>
+                    <td class="px-6 py-4">80 units</td>
+                    <td class="px-6 py-4">$8.50</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">Low Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/mask.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Surgical Mask</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Supplies</td>
+                    <td class="px-6 py-4">SUP001</td>
+                    <td class="px-6 py-4">500 units</td>
+                    <td class="px-6 py-4">$0.75</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-600">In Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/ven.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Ventilator</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Equipment</td>
+                    <td class="px-6 py-4">EQP001</td>
+                    <td class="px-6 py-4">12 units</td>
+                    <td class="px-6 py-4">$4,500</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-red-100 text-red-600">Out of Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/gloves.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Latex Gloves (M)</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Supplies</td>
+                    <td class="px-6 py-4">SUP002</td>
+                    <td class="px-6 py-4">250 units</td>
+                    <td class="px-6 py-4">$12.50</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-600">In Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/inject.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Antibiotic Injection</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Medications</td>
+                    <td class="px-6 py-4">MED003</td>
+                    <td class="px-6 py-4">45 units</td>
+                    <td class="px-6 py-4">$35.99</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">Low Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class="hover:bg-gray-100 transition duration-200 transform hover:scale-[1.01]">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <img src="{% static 'images/patient.jpg' %}" class="w-10 h-10 rounded-lg mr-3" alt="Product">
+                            <span class="font-medium">Patient Monitor</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">Equipment</td>
+                    <td class="px-6 py-4">EQP002</td>
+                    <td class="px-6 py-4">8 units</td>
+                    <td class="px-6 py-4">$2,750</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-600">Low Stock</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <button class="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 text-red-600 hover:bg-red-100 rounded-lg transition transform hover:scale-110">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex justify-between items-center mt-6">
+        <div class="text-gray-600">
+            Showing 1-6 of 24 items
+        </div>
+        <div class="flex space-x-2">
+            <button class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-chevron-left mr-2"></i>Previous
+            </button>
+            <div class="flex space-x-1">
+                <button class="w-10 h-10 bg-blue-600 text-white rounded-lg">1</button>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">2</button>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">3</button>
+                <span class="w-10 h-10 flex items-center justify-center">...</span>
+                <button class="w-10 h-10 hover:bg-gray-100 rounded-lg">4</button>
+            </div>
+            <button class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50 transition">
+                Next<i class="fas fa-chevron-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Optional: Add a subtle animation style for table rows -->
+<style>
+    @keyframes fadeInRow {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    tbody tr {
+        animation: fadeInRow 0.5s ease-out;
+        animation-fill-mode: backwards;
+    }
+
+    tbody tr:nth-child(2) { animation-delay: 0.1s; }
+    tbody tr:nth-child(3) { animation-delay: 0.2s; }
+    tbody tr:nth-child(4) { animation-delay: 0.3s; }
+    tbody tr:nth-child(5) { animation-delay: 0.4s; }
+    tbody tr:nth-child(6) { animation-delay: 0.5s; }
+</style>
+
+<!-- Optional: Add a modal for quick item details -->
+<div id="itemDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+    <div class="bg-white rounded-xl shadow-2xl w-96 p-6 relative">
+        <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="text-center">
+            <img src="/api/placeholder/100/100" class="w-24 h-24 rounded-lg mx-auto mb-4" alt="Product">
+            <h3 class="text-xl font-bold mb-2">Aspirin 500mg</h3>
+            <p class="text-gray-600 mb-4">Detailed product information and specifications</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <p class="text-xs text-gray-500">Category</p>
+                    <p class="font-semibold">Medications</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">SKU</p>
+                    <p class="font-semibold">MED001</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">Current Stock</p>
+                    <p class="font-semibold">150 units</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500">Price</p>
+                    <p class="font-semibold">$12.99</p>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4">
+                <button class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                    Edit Item
+                </button>
+                <button class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                    Restock
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Optional: Modal Interaction Script
+    document.querySelectorAll('tbody tr').forEach(row => {
+        row.addEventListener('click', (e) => {
+            if (!e.target.closest('button')) {
+                const modal = document.getElementById('itemDetailsModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        });
+    });
+
+    document.querySelector('#itemDetailsModal button[class*="fa-times"]').addEventListener('click', () => {
+        const modal = document.getElementById('itemDetailsModal');
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+    });
+</script>
+
+    <script>
+        // Category Distribution Chart
+        const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(categoryCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Medications', 'Supplies', 'Equipment', 'Others'],
+                datasets: [{
+                    data: [40, 25, 20, 15],
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(251, 191, 36, 0.8)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Stock Movement Chart
+        const movementCtx = document.getElementById('movementChart').getContext('2d');
+        new Chart(movementCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Inbound',
+                    data: [650, 590, 800, 810, 560, 550],
+                    fill: true,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Outbound',
+                    data: [450, 480, 700, 600, 500, 480],
+                    fill: true,
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderColor: 'rgba(16, 185, 129, 1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            display: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
